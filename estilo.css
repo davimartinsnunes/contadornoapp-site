@@ -1,0 +1,68 @@
+@font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("/fontes/fraunces-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 700; font-display: swap; src: url("/fontes/fraunces-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/fontes/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/fontes/inter-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --terracota: #a8431f;
+  --areia: #fbf6f0;
+  --texto: #2b1d17;
+  --musgo: #2f5d50;
+  --borda: #8f7f77;
+  --cartao: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--areia);
+  color: var(--texto);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+a { color: var(--terracota); }
+a:focus-visible { outline: 3px solid var(--musgo); outline-offset: 2px; }
+
+h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 700; line-height: 1.25; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: 0.4em 0 0.5em; }
+h2 { font-size: 1.45rem; margin-top: 2em; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.6em; }
+
+.topo, main, .rodape { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+
+.topo {
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between;
+  padding-top: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #e7ddd3;
+}
+.marca {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.25rem;
+  color: var(--terracota); text-decoration: none;
+}
+.selo {
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 0.45rem;
+  background: var(--terracota); color: #fff; font-family: "Inter", sans-serif; font-size: 1.05rem;
+}
+.topo nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.95rem; }
+
+main { padding-top: 1rem; padding-bottom: 3rem; }
+
+.documento table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 1rem 0; display: block; overflow-x: auto; }
+.documento th, .documento td { border: 1px solid #ddd0c4; padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+.documento th { background: #f3e9df; }
+.documento blockquote { margin: 1rem 0; padding: 0.75rem 1rem; border-left: 4px solid var(--musgo); background: #fff; }
+
+.destaque { font-size: 1.2rem; }
+.cartoes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 2rem 0; }
+.cartao { background: var(--cartao); border: 1px solid #e7ddd3; border-radius: 0.9rem; padding: 1.1rem 1.2rem; }
+.cartao h2 { font-size: 1.15rem; margin: 0 0 0.35rem; }
+.cartao p { margin: 0; }
+.selo-breve {
+  display: inline-block; background: var(--musgo); color: #fff; border-radius: 999px;
+  padding: 0.3rem 0.9rem; font-weight: 600; font-size: 0.95rem;
+}
+
+.rodape { border-top: 1px solid #e7ddd3; padding-top: 1.25rem; padding-bottom: 2.5rem; font-size: 0.9rem; color: #5a4a42; }
