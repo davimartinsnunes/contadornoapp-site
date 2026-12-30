@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crie uma senha nova | Contador no App</title>
+<meta name="description" content="Crie uma senha nova para entrar no Contador no App.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://contadornoapp.com.br/nova-senha/">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/"><span class="selo" aria-hidden="true">✓</span>Contador no App</a>
+  
+</header>
+<main class="documento">
+<style>
+.senha label { display: block; margin: 20px 0 6px; font-weight: 600; }
+.senha input { width: 100%; max-width: 420px; box-sizing: border-box; padding: 14px; font: inherit; color: inherit; background: #fff; border: 1px solid #8a7568; border-radius: 10px; }
+.senha button { margin-top: 24px; padding: 14px 28px; font: inherit; font-weight: 600; color: #fff; background: #a8431f; border: 0; border-radius: 10px; cursor: pointer; }
+.senha button:disabled { opacity: .6; cursor: default; }
+.senha input:focus-visible, .senha button:focus-visible { outline: 3px solid #2f5d50; outline-offset: 2px; }
+.senha .ajuda { margin: 6px 0 0; }
+.senha .erro { color: #a01c1c; font-weight: 600; }
+</style>
+<div id="criar" hidden>
+<h1>Crie uma senha nova</h1>
+<form class="senha" id="formulario" novalidate>
+<label for="senha">Senha nova</label>
+<input id="senha" type="password" autocomplete="new-password" autocapitalize="none" aria-describedby="ajuda erro">
+<p class="ajuda" id="ajuda">Use pelo menos 8 caracteres.</p>
+<label for="repeticao">Repita a senha nova</label>
+<input id="repeticao" type="password" autocomplete="new-password" autocapitalize="none" aria-describedby="erro">
+<p class="erro" id="erro" role="alert"></p>
+<button id="salvar" type="submit">Salvar senha</button>
+</form>
+</div>
+<div id="trocada" hidden>
+<h1 tabindex="-1">Senha trocada</h1>
+<p class="destaque">Volte ao app e entre com a senha nova.</p>
+</div>
+<div id="vencido" hidden>
+<h1 tabindex="-1">Este link não vale mais</h1>
+<p class="destaque">Ele já foi usado ou passou do prazo de 1 hora.</p>
+<p>No app, toque em “Esqueceu a senha?” e peça outro.</p>
+</div>
+<script>
+// O e-mail traz o código do link depois do "#", que o navegador não manda para nenhum servidor. O código só é gasto
+// quando a pessoa salva: o antivírus do provedor de e-mail, que abre os links sozinho, não estraga o link dela.
+(function () {
+  var API = "https://nzrfvfokpkopkjrzpgpt.supabase.co/auth/v1", CHAVE = "sb_publishable_mI8cmRhhJ_jTYwZ36l6HSQ_-AJOJs_W";
+  var codigo = new URLSearchParams(location.hash.slice(1)).get("t");
+  var acesso = null;
+  if (location.hash || location.search) history.replaceState(null, "", location.pathname);
+  var el = function (id) { return document.getElementById(id); };
+
+  function mostrar(id, titulo) {
+    ["criar", "trocada", "vencido"].forEach(function (d) { el(d).hidden = d !== id; });
+    document.title = titulo + " | Contador no App";
+    var h1 = el(id).querySelector("h1[tabindex]");
+    if (h1) h1.focus();
+  }
+  async function pedir(metodo, caminho, corpo) {
+    var r = await fetch(API + caminho, {
+      method: metodo,
+      headers: Object.assign({ apikey: CHAVE, "Content-Type": "application/json" }, acesso ? { Authorization: "Bearer " + acesso } : {}),
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    return { ok: r.ok, status: r.status, dados: await r.json().catch(function () { return {}; }) };
+  }
+  // As mesmas frases do app (autenticacao.ts, mensagemSenhaRecusada).
+  function recusa(r) {
+    var d = r.dados, motivos = (d.weak_password && d.weak_password.reasons) || [];
+    if (d.error_code === "same_password") return "A senha nova precisa ser diferente da atual.";
+    if (r.status === 429) return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+    if (d.error_code !== "weak_password") return "Não deu para salvar a senha agora. Tente de novo.";
+    if (motivos.indexOf("pwned") > -1) return "Essa senha já apareceu em vazamentos na internet. Escolha outra.";
+    if (motivos.indexOf("length") > -1) return "Senha curta. Escolha uma mais longa.";
+    if (motivos.indexOf("characters") > -1) return "Senha fraca. Misture letras maiúsculas e minúsculas, números e símbolos.";
+    return "Senha fraca. Escolha outra, mais longa.";
+  }
+  async function salvar() {
+    var senha = el("senha").value;
+    if (senha.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
+    if (senha !== el("repeticao").value) return "As senhas não são iguais.";
+    if (!acesso) {
+      var v = await pedir("POST", "/verify", { type: "recovery", token_hash: codigo });
+      if (v.status === 429 || v.status >= 500) return recusa(v);
+      if (!v.ok || !v.dados.access_token) { mostrar("vencido", "Este link não vale mais"); return ""; }
+      acesso = v.dados.access_token;
+    }
+    var u = await pedir("PUT", "/user", { password: senha });
+    if (u.status === 401 || u.status === 403) { mostrar("vencido", "Este link não vale mais"); return ""; }
+    if (!u.ok) return recusa(u);
+    // A entrada aberta pelo link termina aqui: quem fica na página não fica dentro da conta.
+    await pedir("POST", "/logout?scope=global").catch(function () {});
+    acesso = codigo = null;
+    el("formulario").reset();
+    mostrar("trocada", "Senha trocada");
+    return "";
+  }
+
+  if (!codigo) return mostrar("vencido", "Este link não vale mais");
+  mostrar("criar", "Crie uma senha nova");
+  el("formulario").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (el("salvar").disabled) return;
+    el("salvar").disabled = true;
+    el("erro").textContent = "";
+    var aviso;
+    try { aviso = await salvar(); } catch (e) { aviso = "Sem conexão. Confira a internet e tente de novo."; }
+    el("erro").textContent = aviso;
+    el("salvar").disabled = false;
+  });
+})();
+</script>
+
+</main>
+<footer class="rodape">
+  <p>Contador no App é um serviço da IE GESTAO, CONSULTORIAS E AUDITORIAS LTDA, CNPJ 36.983.396/0001-81, organização contábil registrada no CRC-TO sob nº TO-000879/O-3.</p>
+  <p>Q ARSO 31, Alameda 11, S/N, Quadra 303 Sul com Al. 02, Lote 08, QI 09, Casa 02, Cond. Rsd. Uvas do Serrado, Plano Diretor Sul, Palmas/TO, CEP 77.015-401. Telefone (63) 3216-1593.</p>
+  <p>Fale com a gente: <a href="mailto:atendimento@iegestao.com">atendimento@iegestao.com</a></p>
+</footer>
+</body>
+</html>
