@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-mail confirmado | Contador no App</title>
+<meta name="description" content="Seu e-mail foi confirmado. Volte ao app para entrar.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://contadornoapp.com.br/email-confirmado/">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/"><span class="selo" aria-hidden="true">✓</span>Contador no App</a>
+  
+</header>
+<main class="documento">
+<div id="confirmado">
+<h1>E-mail confirmado</h1>
+<p class="destaque">Sua conta está ativa.</p>
+<p>Volte ao app e entre com seu e-mail e sua senha.</p>
+</div>
+<div id="link-vencido" hidden>
+<h1>Este link não vale mais</h1>
+<p class="destaque">Ele já foi usado ou passou do prazo de 1 hora.</p>
+<p>Se você já confirmou o e-mail, é só entrar no app. Se não, tente entrar e peça um novo link.</p>
+</div>
+<script>
+// A Supabase devolve o resultado no endereço, com dados de acesso quando dá certo: saem da barra e do histórico na hora.
+(function () {
+  var partes = new URLSearchParams(location.hash.slice(1));
+  var busca = new URLSearchParams(location.search);
+  var falhou = ["error", "error_code"].some(function (n) { return partes.has(n) || busca.has(n); });
+  if (location.hash || location.search) history.replaceState(null, "", location.pathname + (falhou ? "?error=1" : ""));
+  if (!falhou) return;
+  document.getElementById("confirmado").hidden = true;
+  document.getElementById("link-vencido").hidden = false;
+  document.title = "Este link não vale mais | Contador no App";
+})();
+</script>
+
+</main>
+<footer class="rodape">
+  <p>Contador no App é um serviço da IE GESTAO, CONSULTORIAS E AUDITORIAS LTDA, CNPJ 36.983.396/0001-81, organização contábil registrada no CRC-TO sob nº TO-000879/O-3.</p>
+  <p>Q ARSO 31, Alameda 11, S/N, Quadra 303 Sul com Al. 02, Lote 08, QI 09, Casa 02, Cond. Rsd. Uvas do Serrado, Plano Diretor Sul, Palmas/TO, CEP 77.015-401. Telefone (63) 3216-1593.</p>
+  <p>Fale com a gente: <a href="mailto:atendimento@iegestao.com">atendimento@iegestao.com</a></p>
+</footer>
+</body>
+</html>
