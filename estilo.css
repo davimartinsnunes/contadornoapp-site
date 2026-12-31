@@ -66,3 +66,16 @@ main { padding-top: 1rem; padding-bottom: 3rem; }
 }
 
 .rodape { border-top: 1px solid #e7ddd3; padding-top: 1.25rem; padding-bottom: 2.5rem; font-size: 0.9rem; color: #5a4a42; }
+
+.documento a { overflow-wrap: anywhere; }
+
+/* Tabela no celular: cada linha é um cartão, com o nome da coluna acima do texto. */
+@media (max-width: 40rem) {
+  .documento table, .documento tbody, .documento tr, .documento td { display: block; }
+  .documento table { overflow: visible; }
+  .documento thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .documento tr { background: #fff; border: 1px solid #ddd0c4; border-radius: 0.6rem; padding: 0.35rem 0.85rem; margin: 0 0 0.75rem; }
+  .documento td { border: 0; padding: 0.4rem 0; overflow-wrap: anywhere; }
+  .documento td:first-child { font-weight: 600; }
+  .documento td:not(:first-child)[data-coluna]::before { content: attr(data-coluna); display: block; font-size: 0.85rem; font-weight: 600; color: var(--terracota, #a03c1c); }
+}
